@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cold ride home</title>
+<meta name="claude:search" content="A two-button e-bike survival game about getting home in the cold. You tap left and right alternately to pedal, hold both to coast, and tap while coasting to change assist level, across three legs of a winter route. Four resources fight each other: body warmth, leg energy, a half-charged battery shared between the motor, heated grips and the headlight, and sweat that ruins your own insulation. Wind chill scales with your speed and the temperature falls as dusk comes on. A resource-management survival game with rhythm-game controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <span class="segname" id="segname">Mill Road</span>
+    <span class="segno" id="segno">Leg 1/3</span>
+    <span class="ambient" id="ambient">-4.0&deg;C</span>
+  </div>
+  <div class="hrow" style="margin-top:4px">
+    <span class="togo" id="togo">480 m to go</span>
+  </div>
+  <div class="prog"><i id="prog" style="width:0%"></i></div>
+</header>
+
+<main>
+  <div class="dials">
+    <span class="big" id="speed">0.0</span>
+    <span class="unit">km/h</span>
+    <div class="mini">
+      <b id="cadence">0</b><span>rpm</span>
+    </div>
+    <div class="mini">
+      <b id="wind">0.0</b><span>wind m/s</span>
+    </div>
+    <div class="mini">
+      <div class="feet" id="feet" style="display:flex;gap:5px">
+        <span class="foot" id="footL" style="width:26px;height:26px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink-dim)">L</span>
+        <span class="foot" id="footR" style="width:26px;height:26px;border:1.5px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink-dim)">R</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="judgeline">
+    <span class="pill" id="verdict">Ready</span>
+    <span class="hint" id="hint">Pedal to set off</span>
+    <div class="chips">
+      <span class="chip shiver" id="chipShiver">Shivering</span>
+      <span class="chip sweat" id="chipSweat">Sweating</span>
+    </div>
+  </div>
+
+  <dl class="res">
+    <div class="meter lead"><dt>Warmth</dt><div class="bar"><i class="f-warm" id="warmF" style="width:78%"></i></div><dd id="warmV">36.3&deg;</dd></div>
+    <div class="meter"><dt>Energy</dt><div class="bar"><i class="f-energy" id="enF" style="width:100%"></i></div><dd id="enV">100</dd></div>
+    <div class="meter"><dt>Battery</dt><div class="bar"><i class="f-batt" id="battF" style="width:45%"></i></div><dd id="battV">45%</dd></div>
+    <div class="meter"><dt>Wet</dt><div class="bar"><i class="f-wet" id="wetF" style="width:0%"></i></div><dd id="wetV">0</dd></div>
+  </dl>
+
+  <div class="toggles">
+    <button id="tGrips" aria-pressed="false">Grips</button>
+    <button id="tBeat" aria-pressed="true">Beat</button>
+    <button id="tSound" aria-pressed="true">Sound</button>
+  </div>
+</main>
+
+<footer>
+  <button class="pedal" id="pedalL">L<small>&larr; or A</small></button>
+  <button class="pedal" id="pedalR">R<small>&rarr; or L</small></button>
+</footer>
+
+<div class="overlay" id="startCard">
+  <h1>Cold ride home</h1>
+  <p>Three legs, 1450&nbsp;m, &minus;4&deg;C and getting colder. You half-charged the bike.</p>
+  <div class="howto">
+    <div><b>1</b><span>Tap <strong>L</strong> and <strong>R</strong> alternately to pedal. Steadiness makes power, not speed.</span></div>
+    <div><b>2</b><span><strong>Hold both</strong> to coast. While coasting, tap <strong>L</strong> or <strong>R</strong> to change assist. Neither costs rhythm.</span></div>
+    <div><b>3</b><span>Pedalling makes heat. Coasting in a headwind makes none.</span></div>
+    <div><b>4</b><span>Pedal <em>too</em> hard and you sweat &mdash; wet clothing stops insulating, and it does not dry out in the cold.</span></div>
+    <div><b>5</b><span>The motor, the heated <strong>grips</strong> and the headlight all drain one small battery, faster as it gets colder.</span></div>
+  </div>
+  <p>Warmth is the clock. There is no timer &mdash; the cold is the timer.</p>
+  <button class="go" id="startBtn">Set off</button>
+</div>
+
+<div class="overlay" id="segCard" hidden>
+  <h2 id="segTitle">Leg cleared</h2>
+  <div class="sheet" id="segSheet"></div>
+  <p class="note" id="segNote"></p>
+  <button class="go" id="nextBtn">Ride on</button>
+</div>
+
+<div class="overlay" id="endCard" hidden>
+  <h2 id="endTitle">Run over</h2>
+  <div class="sheet" id="endSheet"></div>
+  <p class="note" id="endNote"></p>
+  <button class="go ghost" id="againBtn">Ride again</button>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

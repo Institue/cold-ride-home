@@ -1,0 +1,115 @@
+/* Cold instrument panel: readouts up top, thumbs own the bottom third. */
+:root{
+  --bg:#0b141c; --bg-2:#101d28; --line:#22374a;
+  --ink:#dde9f2; --ink-dim:#7a94a7;
+  --warm:#f2a44a; --good:#4ec9a8; --bad:#e0614f; --cool:#6fa8d6; --wet:#9d8bd4;
+  --display:"Archivo",system-ui,-apple-system,sans-serif;
+  --mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--display);
+  display:flex;flex-direction:column;overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* ---- header: where you are, how far, how cold ---- */
+header{flex:none;padding:11px 16px 9px;border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:baseline;gap:10px}
+.segname{font-size:13px;font-weight:600;letter-spacing:.01em}
+.segno{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+.ambient{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--cool);font-variant-numeric:tabular-nums}
+.togo{font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink-dim)}
+.prog{height:3px;background:#1b2d3c;border-radius:2px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--warm);transition:width .15s linear}
+
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:11px;padding:13px 16px;overflow:hidden}
+
+/* ---- speed / cadence / wind ---- */
+.dials{display:flex;align-items:flex-end;gap:16px;flex:none}
+.big{font-family:var(--mono);font-size:clamp(42px,13vw,64px);line-height:.85;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big.coast{color:var(--cool)}
+.unit{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-dim);font-weight:600;padding-bottom:5px}
+.mini{display:flex;flex-direction:column;gap:1px;margin-left:auto;text-align:right}
+.mini b{font-family:var(--mono);font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+.mini b.inband{color:var(--good)}
+.mini b.gale{color:var(--bad)}
+.mini span{font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+
+/* ---- per-stroke verdict ---- */
+.judgeline{display:flex;align-items:center;gap:9px;flex:none;min-height:28px}
+.pill{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;padding:5px 10px;border-radius:3px;border:1px solid var(--line);color:var(--ink-dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill.on{border-color:var(--good);color:var(--good);background:rgba(78,201,168,.12)}
+.pill.early,.pill.late{border-color:var(--warm);color:var(--warm);background:rgba(242,164,74,.1)}
+.pill.dead{border-color:var(--bad);color:var(--bad);background:rgba(224,97,79,.14)}
+.pill.shift,.pill.coast,.pill.set{border-color:var(--cool);color:var(--cool);background:rgba(111,168,214,.12)}
+.hint{font-size:11.5px;color:var(--ink-dim);line-height:1.3}
+.chips{display:flex;gap:6px;margin-left:auto}
+.chip{font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:4px 7px;border-radius:2px;display:none}
+.chip.show{display:block}
+.chip.shiver{background:rgba(111,168,214,.2);color:var(--cool)}
+.chip.sweat{background:rgba(157,139,212,.2);color:var(--wet)}
+
+/* ---- the four resources ---- */
+.res{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;justify-content:center}
+.meter{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:9px;padding:3px 0}
+.meter dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+.meter .bar{height:12px;background:#182937;border-radius:2px;overflow:hidden;border:1px solid #1e3346}
+.meter .bar i{display:block;height:100%;transition:width .12s linear}
+.meter dd{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.meter.lead .bar{height:18px}
+.meter.lead dd{font-size:16px}
+.f-warm{background:linear-gradient(90deg,#b4552f,var(--warm))}
+.f-warm.low{background:var(--bad)}
+.f-energy{background:linear-gradient(90deg,#2f7d68,var(--good))}
+.f-energy.low{background:var(--warm)}
+.f-batt{background:linear-gradient(90deg,#2f5f85,var(--cool))}
+.f-batt.low{background:var(--bad)}
+.f-wet{background:linear-gradient(90deg,#5a4b86,var(--wet))}
+
+/* ---- toggles ---- */
+.toggles{display:flex;gap:7px;flex:none}
+.toggles button{flex:1;font:inherit;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:9px 4px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink-dim);cursor:pointer}
+.toggles button[aria-pressed="true"]{border-color:var(--warm);color:var(--warm)}
+.toggles button#tGrips[aria-pressed="true"]{border-color:var(--cool);color:var(--cool);background:rgba(111,168,214,.1)}
+.toggles button:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+
+/* ---- pedals ---- */
+footer{flex:none;display:flex;gap:9px;padding:9px 11px calc(11px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.pedal{flex:1;height:clamp(92px,17vh,134px);border:1.5px solid var(--line);border-radius:8px;background:linear-gradient(180deg,var(--bg-2),#0c1823);color:var(--ink-dim);font:inherit;font-size:27px;font-weight:700;letter-spacing:.04em;cursor:pointer;touch-action:none;display:grid;place-items:center;gap:1px;transition:transform .05s,background .05s,border-color .05s,color .05s}
+.pedal small{display:block;font-size:9px;letter-spacing:.11em;font-weight:600;opacity:.55}
+.pedal.armed{border-color:var(--warm);color:var(--warm)}
+.pedal.down{transform:translateY(2px);background:var(--warm);border-color:var(--warm);color:#13202b}
+.pedal.dead{background:var(--bad);border-color:var(--bad);color:#1a0f0d}
+.pedal.coast{border-color:var(--cool);color:var(--cool);background:linear-gradient(180deg,#132434,#0e1b26)}
+.pedal:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+
+/* ---- cards ---- */
+.overlay{position:fixed;inset:0;background:rgba(8,16,22,.965);display:flex;flex-direction:column;justify-content:center;gap:13px;padding:26px 22px calc(26px + env(safe-area-inset-bottom));overflow-y:auto;z-index:10}
+.overlay[hidden]{display:none}
+.overlay h1{font-size:24px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.overlay h2{font-size:20px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.overlay h2.bad{color:var(--bad)}
+.overlay h2.good{color:var(--good)}
+.overlay p{font-size:13.5px;line-height:1.55;color:var(--ink-dim);max-width:56ch}
+.overlay p strong{color:var(--ink);font-weight:600}
+.howto{display:grid;gap:8px;font-size:13.5px;line-height:1.4;color:var(--ink-dim);max-width:56ch}
+.howto div{display:flex;gap:9px;align-items:baseline}
+.howto b{font-family:var(--mono);font-size:11px;color:var(--warm);flex:none;width:16px}
+.go{font:inherit;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:15px;border:1.5px solid var(--warm);border-radius:6px;background:var(--warm);color:#13202b;cursor:pointer}
+.go.ghost{background:transparent;color:var(--warm)}
+.go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sheet{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 11px;background:var(--bg)}
+.row span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
+.row b{font-family:var(--mono);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums}
+.row b.good{color:var(--good)}
+.row b.warn{color:var(--warm)}
+.row b.bad{color:var(--bad)}
+.note{border-left:2px solid var(--warm);padding-left:11px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-height:660px){.pedal{height:clamp(80px,13vh,110px)}main{gap:9px}}
