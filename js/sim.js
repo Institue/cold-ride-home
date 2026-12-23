@@ -55,7 +55,7 @@ export function newState(seed, segmentIndex){
     battery:T.batteryStart, wetness:0,
 
     /* inputs */
-    coasting:false, assist:1, gripsOn:false,
+    coasting:false, assist:1, gripsOn:false, heatNet:0,
 
     /* environment */
     ambient:T.ambientStart, wind:0, gust:0, gustTarget:0, gustTimer:0,
@@ -154,11 +154,15 @@ export function stroke(S, side, t){
 
   S.nextBeat = t + S.expected;
 
-  /* Rider power: smoothness x cadence efficiency, then whatever the
-     body can still deliver. Cold muscles and an empty tank both cap it. */
-  const q   = T.smoothFloor + (1-T.smoothFloor)*S.smoothness;
-  const eff = lerpCurve(T.effCurve, S.cadence);
-  S.riderTargetW = T.riderPeakW * q * eff * bodyFactor(S);
+  /* Rider power: force x cadence, the way a crank actually works.
+     Smoothness sets how much force each stroke delivers, the efficiency
+     curve penalises grinding and over-spinning, and the cadence ratio is
+     the player's throttle — spin up for power and heat, ease off to
+     conserve. Cold muscles and an empty tank both cap the result. */
+  const q    = T.smoothFloor + (1-T.smoothFloor)*S.smoothness;
+  const eff  = lerpCurve(T.effCurve, S.cadence);
+  const rate = clamp(S.cadence/T.refCadence, T.cadencePowerMin, T.cadencePowerMax);
+  S.riderTargetW = T.riderPeakW * q * eff * rate * bodyFactor(S);
 
   if(S.phase==='warmup' && S.cleanStrokes >= T.warmupStrokes){
     S.phase='riding';
@@ -237,7 +241,8 @@ export function step(S, dt){
   const windFactor = 1 + T.windChillK*Math.sqrt(Math.max(0,S.apparentWind));
   const gap = Math.max(0, 37 - S.ambient);
   const heatOut = gap*S.seg.exposure*windFactor*T.lossCoef/insulation;
-  S.warmth = clamp(S.warmth + (heatIn-heatOut)*T.warmthPerWatt*dt, 0, 100);
+  S.heatNet = heatIn - heatOut;
+  S.warmth = clamp(S.warmth + S.heatNet*T.warmthPerWatt*dt, 0, 100);
   if(S.warmth < S.lowWarmth) S.lowWarmth = S.warmth;
 
   /* --- energy --- */
@@ -295,5 +300,7 @@ export const readout = {
   kmh:   S => S.speed*3.6,
   toGo:  S => Math.max(0, S.seg.metres - S.distance),
   shivering: S => S.warmth < T.shiverBelow,
+  /* points of warmth per second, the number the HUD arrow shows */
+  warmthRate: S => S.heatNet*T.warmthPerWatt,
   sweating:  S => S.riderW > T.sweatThresholdW
 };

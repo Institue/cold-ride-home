@@ -23,8 +23,11 @@ export const TUNING = {
   coastHoldMs:      120,
   forgiveWindow:   0.25,
   warmupStrokes:      4,
-  riderPeakW:       185,     // watts at perfect smoothness, in band, fresh
+  riderPeakW:       185,     // watts at perfect smoothness, at reference cadence
   smoothFloor:     0.35,     // fraction of power you keep with zero smoothness
+  refCadence:        78,     // power scales with cadence/refCadence: your throttle
+  cadencePowerMin: 0.55,
+  cadencePowerMax: 1.40,
   effCurve: [[0,0.50],[40,0.55],[62,1.0],[92,1.0],[125,0.68],[200,0.68]],
 
   /* ---- assist ---- */
@@ -43,14 +46,14 @@ export const TUNING = {
   /* ---- warmth: 0-100, shown as a core reading from 34.0 to 37.0 C ----
      Not physiological: a real core takes an hour to shift a degree.
      This is a 90-second budget wearing a thermometer's clothes. */
-  warmthStart:       78,
+  warmthStart:       62,
   warmthPerWatt:  0.0029,    // points per second per net watt
   restingHeatW:      85,
   metabolicEff:    0.22,     // cycling efficiency; the rest is waste heat
-  lossCoef:         7.8,
+  lossCoef:         8.8,
   windChillK:      0.42,     // loss multiplier per sqrt(m/s) of apparent wind
   wetnessPenalty:  0.55,     // insulation lost at 100 wetness
-  gripHeatW:         95,     // warmth-equivalent of heated grips
+  gripHeatW:         60,     // warmth-equivalent of heated grips
   shiverBelow:       34,     // warmth at which shivering starts
   shiverEnergy:    0.08,     // extra energy drain per second while shivering
   coldPowerFloor:  0.55,     // worst multiplier on rider power when frozen
@@ -65,9 +68,9 @@ export const TUNING = {
   energyPowerFloor: 0.25,
 
   /* ---- sweat: 0-100, the ceiling on pedalling for warmth ---- */
-  sweatThresholdW:  150,
-  sweatRate:     0.0060,     // wetness points per second per watt over the threshold
-  dryRate:          0.12,    // per second, only when cool-headed and warm
+  sweatThresholdW:  170,
+  sweatRate:     0.0090,     // wetness points per second per watt over the threshold
+  dryRate:         0.035,    // per second, only when cool-headed and warm
   dryNeedsWarmth:    45,
 
   /* ---- environment ---- */
@@ -83,8 +86,8 @@ export const ROUTE = [
     name: 'Mill Road',
     metres: 480,
     grade: 0,
-    exposure: 0.45,                        // terraced houses both sides
-    windAt: [[0, 1.5], [0.5, 2.5], [1.0, 3.5]]
+    exposure: 0.65,                        // terraces, but open at the junctions
+    windAt: [[0, 2.0], [0.5, 3.5], [1.0, 4.5]]
   },
   {
     name: 'Harbour causeway',

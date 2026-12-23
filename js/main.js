@@ -13,7 +13,7 @@ const el = {
   segname:$('segname'), segno:$('segno'), ambient:$('ambient'), togo:$('togo'), prog:$('prog'),
   speed:$('speed'), cadence:$('cadence'), wind:$('wind'),
   verdict:$('verdict'), hint:$('hint'), chipShiver:$('chipShiver'), chipSweat:$('chipSweat'),
-  warmF:$('warmF'), warmV:$('warmV'), enF:$('enF'), enV:$('enV'),
+  warmF:$('warmF'), warmV:$('warmV'), warmTrend:$('warmTrend'), enF:$('enF'), enV:$('enV'),
   battF:$('battF'), battV:$('battV'), wetF:$('wetF'), wetV:$('wetV'),
   feet:$('feet'), footL:$('footL'), footR:$('footR'),
   pedalL:$('pedalL'), pedalR:$('pedalR'), tGrips:$('tGrips'),
@@ -133,14 +133,19 @@ function render(){
     : S.phase==='warmup'    ? 'Pedal to set off'
     : v&&v.kind==='dead'    ? 'Wrong foot'
     : v&&v.kind==='shift'   ? 'Deliberate change \u2014 free'
-    : 'Assist '+S.assist;
+    : 'Assist '+S.assist+'  \u00B7  '+Math.round(S.riderW)+' W';
 
   el.chipShiver.classList.toggle('show', readout.shivering(S));
   el.chipSweat.classList.toggle('show', readout.sweating(S));
 
   el.warmF.style.width=pct(S.warmth);
   el.warmF.classList.toggle('low', S.warmth<T.shiverBelow);
-  el.warmV.textContent=readout.coreC(S).toFixed(1)+'\u00B0';
+  el.warmV.firstChild.nodeValue = readout.coreC(S).toFixed(1)+'\u00B0';
+  const rate = readout.warmthRate(S);
+  const rising = rate >= 0;
+  el.warmTrend.className = S.phase==='riding' ? (rising?'up':'down') : '';
+  el.warmTrend.textContent = S.phase==='riding'
+    ? (rising?'\u2191':'\u2193')+Math.abs(rate).toFixed(2) : '';
   el.enF.style.width=pct(S.energy);
   el.enF.classList.toggle('low', S.energy<25);
   el.enV.textContent=Math.round(S.energy);

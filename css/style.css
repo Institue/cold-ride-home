@@ -55,12 +55,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:11px;padding:13p
 .chip.sweat{background:rgba(157,139,212,.2);color:var(--wet)}
 
 /* ---- the four resources ---- */
-.res{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;justify-content:center}
-.meter{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:9px;padding:3px 0}
+.res{display:flex;flex-direction:column;gap:7px;flex:none;margin-top:auto}
+.meter{display:grid;grid-template-columns:54px 1fr 98px;align-items:center;gap:9px;padding:3px 0}
 .meter dt{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-dim);font-weight:600}
 .meter .bar{height:12px;background:#182937;border-radius:2px;overflow:hidden;border:1px solid #1e3346}
 .meter .bar i{display:block;height:100%;transition:width .12s linear}
-.meter dd{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.meter dd{font-family:var(--mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .meter.lead .bar{height:18px}
 .meter.lead dd{font-size:16px}
 .f-warm{background:linear-gradient(90deg,#b4552f,var(--warm))}
@@ -113,3 +113,10 @@ footer{flex:none;display:flex;gap:9px;padding:9px 11px calc(11px + env(safe-area
 .note{border-left:2px solid var(--warm);padding-left:11px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-height:660px){.pedal{height:clamp(80px,13vh,110px)}main{gap:9px}}
+
+/* warmth trend: the number that tells you whether what you are doing works */
+.meter dd em{font-style:normal;font-size:11px;margin-left:5px;font-variant-numeric:tabular-nums}
+.meter dd em.up{color:var(--good)}
+.meter dd em.down{color:var(--bad)}
+.toggles button.primary{flex:2.2;font-size:11px}
+.toggles button.primary em{font-style:normal;opacity:.65;margin-left:4px;font-size:9.5px}
