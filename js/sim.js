@@ -55,7 +55,7 @@ export function newState(seed, segmentIndex){
     battery:T.batteryStart, wetness:0,
 
     /* inputs */
-    coasting:false, assist:1, gripsOn:false, heatNet:0,
+    coasting:false, assist:1, gripsOn:false, heatNet:0, metabolicW:0, struggling:false,
 
     /* environment */
     ambient:T.ambientStart, wind:0, gust:0, gustTarget:0, gustTimer:0,
@@ -154,21 +154,43 @@ export function stroke(S, side, t){
 
   S.nextBeat = t + S.expected;
 
-  /* Rider power: force x cadence, the way a crank actually works.
-     Smoothness sets how much force each stroke delivers, the efficiency
-     curve penalises grinding and over-spinning, and the cadence ratio is
-     the player's throttle — spin up for power and heat, ease off to
-     conserve. Cold muscles and an empty tank both cap the result. */
-  const q    = T.smoothFloor + (1-T.smoothFloor)*S.smoothness;
-  const eff  = lerpCurve(T.effCurve, S.cadence);
-  const rate = clamp(S.cadence/T.refCadence, T.cadencePowerMin, T.cadencePowerMax);
-  S.riderTargetW = T.riderPeakW * q * eff * rate * bodyFactor(S);
+  /* Rider power is not something the thumbs produce — it is what the road
+     demands. Your tap rate picks a cadence, the gear turns that into a road
+     speed, and holding that speed costs whatever it costs against rolling
+     resistance, the wind and the hill. The motor pays part of the bill and
+     you pay the rest. So switching assist off does not slow you down: it
+     hands you the whole bill, which is more effort, more heat, and a
+     battery you are no longer spending. */
+  S.riderTargetW = riderDemand(S);
 
   if(S.phase==='warmup' && S.cleanStrokes >= T.warmupStrokes){
     S.phase='riding';
     S.errs.length=0; S.shifts=0; S.dead=0;
   }
   return 'stroke';
+}
+
+/* Watts needed to hold the speed this cadence is asking for, minus
+   whatever the motor is covering, capped by what the body can deliver. */
+export function riderDemand(S){
+  const target = S.cadence/60*T.gearRatio;
+  const need = T.crr*T.mass*T.gravity*target
+             + 0.5*T.airDensity*T.cda*Math.pow(target+S.wind,2)*target
+             + T.mass*T.gravity*S.seg.grade*target;
+  const demand = Math.max(0, need - S.motorW);
+  const cap = riderCapacity(S);
+  S.struggling = demand > cap*1.02;
+  return Math.min(demand, cap);
+}
+export function riderCapacity(S){
+  const force = T.forceFloor + (1-T.forceFloor)*S.smoothness;
+  return T.riderPeakW * force * lerpCurve(T.effCurve, S.cadence) * bodyFactor(S);
+}
+/* Total body draw. Ragged pedalling wastes effort: more fuel burnt and
+   more waste heat for the same watts reaching the road. */
+export function metabolicDraw(S){
+  const smoothEff = T.smoothEffFloor + (1-T.smoothEffFloor)*S.smoothness;
+  return S.riderW/(T.metabolicEff*smoothEff);
 }
 
 /* Cold hands tighten the timing window. A small preview of Phase 3,
@@ -208,8 +230,6 @@ export function step(S, dt){
 
   /* --- power --- */
   settleRhythm(S, dt);
-  S.riderW += (S.riderTargetW - S.riderW)*(1-Math.exp(-dt/0.22));
-  if(S.coasting) S.riderW *= Math.exp(-dt/0.30);
 
   /* The motor tapers out at the legal cutoff, so dumping battery at
      speed buys nothing — which is also what stops assist dominating. */
@@ -219,6 +239,10 @@ export function step(S, dt){
     motorWant = T.assistWatts[S.assist]*taper;
   }
   S.motorW = motorWant;
+
+  if(!S.coasting) S.riderTargetW = riderDemand(S);
+  S.riderW += (S.riderTargetW - S.riderW)*(1-Math.exp(-dt/0.22));
+  if(S.coasting){ S.riderW *= Math.exp(-dt/0.30); S.struggling=false; }
 
   /* --- motion --- */
   const v = Math.max(S.speed, T.minSpeed);
@@ -234,8 +258,9 @@ export function step(S, dt){
      Heat in is metabolic waste plus the grips. Heat out scales with the
      gap to ambient, how exposed you are, the square root of apparent
      wind, and how wet you have made your own insulation. */
+  S.metabolicW = metabolicDraw(S);
   const heatIn = T.restingHeatW
-    + S.riderW*(1/T.metabolicEff - 1)
+    + (S.metabolicW - S.riderW)
     + (S.gripsOn && S.battery>0 ? T.gripHeatW : 0);
   const insulation = Math.max(0.3, 1 - T.wetnessPenalty*(S.wetness/100));
   const windFactor = 1 + T.windChillK*Math.sqrt(Math.max(0,S.apparentWind));
@@ -246,7 +271,7 @@ export function step(S, dt){
   if(S.warmth < S.lowWarmth) S.lowWarmth = S.warmth;
 
   /* --- energy --- */
-  S.energy -= S.riderW*T.energyPerWatt*dt;
+  S.energy -= S.metabolicW*T.energyPerWatt*dt;
   if(S.riderW < T.recoverBelowW){
     S.energy += T.recoverRate*(S.warmth/100)*dt;
   }

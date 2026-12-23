@@ -6,7 +6,7 @@ export const TUNING = {
   /* ---- rider + bike physics (SI units) ---- */
   mass:              95,     // kg, rider + a heavy e-bike
   crr:            0.009,     // rolling resistance, cold tarmac
-  cda:             0.55,     // upright commuter
+  cda:             0.50,     // upright commuter, hands low
   airDensity:      1.33,     // cold air is denser, so drag is worse
   gravity:         9.81,
   minSpeed:        0.45,     // m/s floor, keeps the drive-force term finite
@@ -23,16 +23,16 @@ export const TUNING = {
   coastHoldMs:      120,
   forgiveWindow:   0.25,
   warmupStrokes:      4,
-  riderPeakW:       185,     // watts at perfect smoothness, at reference cadence
+  riderPeakW:       210,     // watts at perfect smoothness, at reference cadence
   smoothFloor:     0.35,     // fraction of power you keep with zero smoothness
-  refCadence:        78,     // power scales with cadence/refCadence: your throttle
-  cadencePowerMin: 0.55,
-  cadencePowerMax: 1.40,
+  gearRatio:        4.0,     // metres of road per crank revolution
+  forceFloor:      0.55,     // share of peak force you keep with zero smoothness
+  smoothEffFloor:  0.65,     // sloppy pedalling wastes metabolic effort
   effCurve: [[0,0.50],[40,0.55],[62,1.0],[92,1.0],[125,0.68],[200,0.68]],
 
   /* ---- assist ---- */
   assistMax:          3,
-  assistWatts: [0, 70, 140, 210],
+  assistWatts: [0, 35, 75, 130],
   assistCutoff:     8.9,     // m/s (32 km/h) — the motor stops helping above this
   assistFade:       1.2,     // m/s of taper below the cutoff
 
@@ -61,14 +61,14 @@ export const TUNING = {
 
   /* ---- energy: 0-100 ---- */
   energyStart:      100,
-  energyPerWatt: 0.00150,    // points per second per rider watt
+  energyPerWatt: 0.00033,    // points per second per watt of METABOLIC draw
   recoverBelowW:     60,
   recoverRate:     0.22,     // points per second, scaled by warmth
   energyPowerBelow:  20,     // below this, max rider power falls off
   energyPowerFloor: 0.25,
 
   /* ---- sweat: 0-100, the ceiling on pedalling for warmth ---- */
-  sweatThresholdW:  170,
+  sweatThresholdW:  160,
   sweatRate:     0.0090,     // wetness points per second per watt over the threshold
   dryRate:         0.035,    // per second, only when cool-headed and warm
   dryNeedsWarmth:    45,

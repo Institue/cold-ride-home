@@ -12,7 +12,7 @@ let runLog = [];                          // one entry per segment, for the summ
 const el = {
   segname:$('segname'), segno:$('segno'), ambient:$('ambient'), togo:$('togo'), prog:$('prog'),
   speed:$('speed'), cadence:$('cadence'), wind:$('wind'),
-  verdict:$('verdict'), hint:$('hint'), chipShiver:$('chipShiver'), chipSweat:$('chipSweat'),
+  verdict:$('verdict'), hint:$('hint'), chipShiver:$('chipShiver'), chipSweat:$('chipSweat'), chipStrain:$('chipStrain'),
   warmF:$('warmF'), warmV:$('warmV'), warmTrend:$('warmTrend'), enF:$('enF'), enV:$('enV'),
   battF:$('battF'), battV:$('battV'), wetF:$('wetF'), wetV:$('wetV'),
   feet:$('feet'), footL:$('footL'), footR:$('footR'),
@@ -137,6 +137,7 @@ function render(){
 
   el.chipShiver.classList.toggle('show', readout.shivering(S));
   el.chipSweat.classList.toggle('show', readout.sweating(S));
+  el.chipStrain.classList.toggle('show', !!S.struggling && !S.coasting);
 
   el.warmF.style.width=pct(S.warmth);
   el.warmF.classList.toggle('low', S.warmth<T.shiverBelow);

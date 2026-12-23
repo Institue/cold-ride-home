@@ -120,3 +120,4 @@ footer{flex:none;display:flex;gap:9px;padding:9px 11px calc(11px + env(safe-area
 .meter dd em.down{color:var(--bad)}
 .toggles button.primary{flex:2.2;font-size:11px}
 .toggles button.primary em{font-style:normal;opacity:.65;margin-left:4px;font-size:9.5px}
+.chip.strain{background:rgba(224,97,79,.2);color:var(--bad)}
