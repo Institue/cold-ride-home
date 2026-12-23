@@ -50,12 +50,14 @@ export const TUNING = {
   warmthPerWatt:  0.0029,    // points per second per net watt
   restingHeatW:      85,
   metabolicEff:    0.22,     // cycling efficiency; the rest is waste heat
-  lossCoef:         8.8,
+  lossCoef:         8.5,
   windChillK:      0.42,     // loss multiplier per sqrt(m/s) of apparent wind
   wetnessPenalty:  0.55,     // insulation lost at 100 wetness
   gripHeatW:         60,     // warmth-equivalent of heated grips
-  shiverBelow:       34,     // warmth at which shivering starts
-  shiverEnergy:    0.08,     // extra energy drain per second while shivering
+  shiverBelow:       38,     // warmth at which shivering starts
+  shiverEnergy:    0.35,     // extra energy drain per second while shivering
+  shiverHeatW:      120,     // shivering is heat production: it buys you time,
+                             // and charges your legs for it
   coldPowerFloor:  0.55,     // worst multiplier on rider power when frozen
   coldPowerBelow:    40,
 

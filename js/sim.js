@@ -55,7 +55,7 @@ export function newState(seed, segmentIndex){
     battery:T.batteryStart, wetness:0,
 
     /* inputs */
-    coasting:false, assist:1, gripsOn:false, heatNet:0, metabolicW:0, struggling:false,
+    coasting:false, assist:1, gripsOn:true, heatNet:0, metabolicW:0, struggling:false, shivering:false,
 
     /* environment */
     ambient:T.ambientStart, wind:0, gust:0, gustTarget:0, gustTimer:0,
@@ -258,9 +258,17 @@ export function step(S, dt){
      Heat in is metabolic waste plus the grips. Heat out scales with the
      gap to ambient, how exposed you are, the square root of apparent
      wind, and how wet you have made your own insulation. */
+  /* Shivering is not just a status: it is involuntary heat production.
+     It puts a floor under the death spiral and bills your legs for it,
+     which turns freezing from a cliff into a loan against your energy. */
+  S.shivering = S.warmth < T.shiverBelow;
+  const shiverHeat = S.shivering
+    ? T.shiverHeatW*(1 - S.warmth/T.shiverBelow)
+    : 0;
   S.metabolicW = metabolicDraw(S);
   const heatIn = T.restingHeatW
     + (S.metabolicW - S.riderW)
+    + shiverHeat
     + (S.gripsOn && S.battery>0 ? T.gripHeatW : 0);
   const insulation = Math.max(0.3, 1 - T.wetnessPenalty*(S.wetness/100));
   const windFactor = 1 + T.windChillK*Math.sqrt(Math.max(0,S.apparentWind));
@@ -275,7 +283,7 @@ export function step(S, dt){
   if(S.riderW < T.recoverBelowW){
     S.energy += T.recoverRate*(S.warmth/100)*dt;
   }
-  if(S.warmth < T.shiverBelow) S.energy -= T.shiverEnergy*dt;
+  if(S.shivering) S.energy -= T.shiverEnergy*(1 - S.warmth/T.shiverBelow)*dt;
   S.energy = clamp(S.energy, 0, 100);
 
   /* --- battery --- */
@@ -324,7 +332,7 @@ export const readout = {
   coreC: S => (34 + 3*S.warmth/100),
   kmh:   S => S.speed*3.6,
   toGo:  S => Math.max(0, S.seg.metres - S.distance),
-  shivering: S => S.warmth < T.shiverBelow,
+  shivering: S => !!S.shivering,
   /* points of warmth per second, the number the HUD arrow shows */
   warmthRate: S => S.heatNet*T.warmthPerWatt,
   sweating:  S => S.riderW > T.sweatThresholdW
